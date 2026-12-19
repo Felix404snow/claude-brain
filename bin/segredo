@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""segredo: cofre local de chaves (API keys, tokens) que nunca mostra os valores.
+
+  segredo set <servico> <VARIAVEL>     guarda um valor (digitado escondido)
+  segredo list                         lista servicos e nomes das variaveis
+  segredo has <servico> <VARIAVEL>     sai com 0 se existe (para scripts)
+  segredo run <servico>[,<outro>] -- <comando...>
+                                       roda o comando com as chaves no ambiente
+  segredo del <servico> [VARIAVEL]     apaga uma variavel ou o servico inteiro
+
+Arquivos: ~/.config/claude-secrets/<servico>.env  (permissao 600)
+"""
+import getpass, os, re, sys
+
+DIR = os.path.expanduser("~/.config/claude-secrets")
+NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
+VAR = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def path(svc):
+    if not NAME.match(svc):
+        sys.exit(f"nome de serviço inválido: {svc}")
+    return os.path.join(DIR, svc + ".env")
+
+
+def read(svc):
+    out = {}
+    try:
+        with open(path(svc), encoding="utf-8") as fh:
+            for line in fh:
+                if "=" in line and not line.lstrip().startswith("#"):
+                    k, v = line.rstrip("\n").split("=", 1)
+                    out[k.strip()] = v
+    except FileNotFoundError:
+        pass
+    return out
+
+
+def write(svc, data):
+    os.makedirs(DIR, mode=0o700, exist_ok=True)
+    os.chmod(DIR, 0o700)
+    p = path(svc)
+    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        for k, v in data.items():
+            fh.write(f"{k}={v}\n")
+    os.chmod(p, 0o600)
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help", "help"):
+        print(__doc__); return
+    cmd = a[0]
+    if cmd == "set" and len(a) == 3:
+        svc, var = a[1], a[2]
+        if not VAR.match(var):
+            sys.exit("nome de variável inválido")
+        val = getpass.getpass(f"Valor de {svc}/{var} (não aparece): ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
+        if not val:
+            sys.exit("vazio, nada salvo")
+        d = read(svc); d[var] = val; write(svc, d)
+        print(f"✓ {svc}/{var} salvo")
+    elif cmd == "list":
+        if not os.path.isdir(DIR):
+            print("(cofre vazio)"); return
+        for f in sorted(os.listdir(DIR)):
+            if f.endswith(".env"):
+                svc = f[:-4]
+                print(f"{svc}: {', '.join(read(svc)) or '(vazio)'}")
+    elif cmd == "has" and len(a) == 3:
+        sys.exit(0 if read(a[1]).get(a[2]) else 1)
+    elif cmd == "run" and "--" in a:
+        i = a.index("--")
+        svcs, prog = a[1:i], a[i + 1:]
+        if not svcs or not prog:
+            sys.exit("uso: segredo run <servico> -- <comando>")
+        env = dict(os.environ)
+        for svc in ",".join(svcs).split(","):
+            d = read(svc)
+            if not d:
+                sys.exit(f"serviço '{svc}' não tem chaves. Use: segredo set {svc} NOME")
+            env.update(d)
+        os.execvpe(prog[0], prog, env)
+    elif cmd == "del" and len(a) in (2, 3):
+        if len(a) == 2:
+            try:
+                os.remove(path(a[1])); print(f"✓ {a[1]} apagado")
+            except FileNotFoundError:
+                print("não existe")
+        else:
+            d = read(a[1]); d.pop(a[2], None); write(a[1], d); print(f"✓ {a[1]}/{a[2]} apagado")
+    else:
+        print(__doc__); sys.exit(2)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

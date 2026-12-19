@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Claude Hub: navegue com as setas pelas conversas e pastas do Claude Code."""
+import curses, os, shutil, subprocess, sys
+from datetime import datetime
+
+sys.path.insert(0, os.path.expanduser("~/.local/share/claude-hub"))
+import claudelib as L
+
+LOGO = open(os.path.expanduser("~/.local/share/claude-hub/logo.txt"), encoding="utf-8").read().rstrip("\n").splitlines()
+HOME = L.HOME
+
+
+def when(ts):
+    dt = datetime.fromtimestamp(ts)
+    days = (datetime.now().date() - dt.date()).days
+    if days == 0:
+        return "hoje " + dt.strftime("%H:%M")
+    if days == 1:
+        return "ontem " + dt.strftime("%H:%M")
+    return dt.strftime("%d/%m/%Y %H:%M")
+
+
+def short(p):
+    return "~" + p[len(HOME):] if p.startswith(HOME) else p
+
+
+def vault_notes(project):
+    p = os.path.join(L.VAULT, "projetos", project, "NOTAS.md")
+    if os.path.exists(p):
+        with open(p, encoding="utf-8", errors="ignore") as fh:
+            return [l.rstrip() for l in fh.readlines()[:12]]
+    return []
+
+
+class Hub:
+    def __init__(self, scr):
+        self.scr = scr
+        curses.curs_set(0)
+        curses.use_default_colors()
+        o = 209 if curses.COLORS >= 256 else curses.COLOR_YELLOW
+        g = 245 if curses.COLORS >= 256 else curses.COLOR_WHITE
+        curses.init_pair(1, o, -1)          # laranja
+        curses.init_pair(2, g, -1)          # cinza
+        curses.init_pair(3, curses.COLOR_BLACK, o)  # selecionado
+        self.O, self.G, self.SEL = curses.color_pair(1), curses.color_pair(2), curses.color_pair(3)
+        self.sessions = L.list_sessions()
+
+    # ---------- desenho ----------
+    def put(self, y, x, s, attr=0, w=None):
+        h, W = self.scr.getmaxyx()
+        if y < 0 or y >= h or x >= W:
+            return
+        s = s[: (w if w is not None else W - x - 1)]
+        try:
+            self.scr.addstr(y, x, s, attr)
+        except curses.error:
+            pass
+
+    def header(self, subtitle):
+        h, w = self.scr.getmaxyx()
+        y = 1
+        if h >= 30:
+            for i, line in enumerate(LOGO):
+                self.put(y + i, 3, line, self.O | curses.A_BOLD)
+            tx = 3 + max(len(l) for l in LOGO) + 4
+            self.put(y + 3, tx, "C L A U D E   H U B", self.O | curses.A_BOLD)
+            self.put(y + 5, tx, subtitle, self.G)
+            self.put(y + 7, tx, "↑↓ navegar   Enter abrir   ← voltar   q sair", self.G)
+            return y + len(LOGO) + 1
+        self.put(y, 3, "✳ CLAUDE HUB  ", self.O | curses.A_BOLD)
+        self.put(y, 18, subtitle, self.G)
+        return y + 2
+
+    def menu(self, items, preview, subtitle, sel=0):
+        """items: lista de (rotulo, sublinha, valor). Retorna valor ou None."""
+        top = 0
+        while True:
+            self.scr.erase()
+            h, w = self.scr.getmaxyx()
+            y0 = self.header(subtitle)
+            lw = max(30, int(w * 0.46))
+            rows = max(1, (h - y0 - 1) // 2)
+            if sel < top:
+                top = sel
+            if sel >= top + rows:
+                top = sel - rows + 1
+            for i in range(top, min(len(items), top + rows)):
+                lab, sub, _ = items[i]
+                y = y0 + (i - top) * 2
+                if i == sel:
+                    self.put(y, 2, " " + lab.ljust(lw - 3)[: lw - 3] + " ", self.SEL | curses.A_BOLD)
+                else:
+                    self.put(y, 3, lab, curses.A_BOLD if sub else 0, lw - 4)
+                if sub:
+                    self.put(y + 1, 5, sub, self.G, lw - 6)
+            # painel de previa
+            px = lw + 2
+            for yy in range(y0, h - 1):
+                self.put(yy, px - 1, "│", self.G)
+            for j, (txt, attr) in enumerate(preview(items[sel][2]) if items else []):
+                if y0 + j >= h - 1:
+                    break
+                self.put(y0 + j, px + 1, txt, attr, w - px - 3)
+            self.scr.refresh()
+            k = self.scr.getch()
+            if k in (curses.KEY_UP, ord("k")):
+                sel = (sel - 1) % len(items)
+            elif k in (curses.KEY_DOWN, ord("j")):
+                sel = (sel + 1) % len(items)
+            elif k == curses.KEY_PPAGE:
+                sel = max(0, sel - rows)
+            elif k == curses.KEY_NPAGE:
+                sel = min(len(items) - 1, sel + rows)
+            elif k in (10, 13, curses.KEY_ENTER, curses.KEY_RIGHT):
+                return items[sel][2]
+            elif k in (27, curses.KEY_LEFT, curses.KEY_BACKSPACE, 127, 8):
+                return "__back__"
+            elif k in (ord("q"), ord("Q")):
+                return "__quit__"
+
+    def ask(self, prompt):
+        h, w = self.scr.getmaxyx()
+        self.put(h - 2, 3, " " * (w - 5))
+        self.put(h - 2, 3, prompt, self.O | curses.A_BOLD)
+        curses.echo(); curses.curs_set(1)
+        try:
+            s = self.scr.getstr(h - 2, 4 + len(prompt), 200).decode("utf-8", "ignore")
+        finally:
+            curses.noecho(); curses.curs_set(0)
+        return s.strip()
+
+    # ---------- telas ----------
+    def preview_main(self, v):
+        O, G, B = self.O | curses.A_BOLD, self.G, curses.A_BOLD
+        if v == "new":
+            return [("Nova conversa", O), ("", 0), ("Abre o Claude na sua pasta pessoal:", G), (HOME, 0)]
+        if v == "dir":
+            return [("Escolher pasta", O), ("", 0), ("Navegue pelas pastas com as setas", G),
+                    ("e comece uma conversa dentro de um projeto.", G)]
+        if v == "brain":
+            return [("Cérebro", O), ("", 0), ("Abre o Claude Brain no navegador:", G),
+                    ("notas, diário de cada projeto e conversas.", G), ("", 0), (L.VAULT, 0)]
+        s = v
+        out = [(s["title"], O), ("", 0),
+               ("Pasta    " + short(s["cwd"]), 0),
+               ("Projeto  " + s["project"], 0),
+               ("Quando   " + when(s["mtime"]), 0),
+               ("Mensagens " + str(s["n"]), 0), ("", 0)]
+        notes = vault_notes(s["project"])
+        if notes:
+            out += [("Notas do projeto", O)] + [("  " + l, G) for l in notes if l.strip()][:8] + [("", 0)]
+        out.append(("Suas últimas mensagens", O))
+        for p in s["prompts"][-6:][::-1]:
+            out.append(("› " + " ".join(p.split())[:200], 0))
+        return out
+
+    def main(self):
+        sel = 0
+        while True:
+            items = [("+  Nova conversa", "na pasta pessoal", "new"),
+                     ("▸  Nova conversa em uma pasta…", "navegar pelas pastas", "dir"),
+                     ("◉  Abrir o Cérebro", "notas, diário e conversas", "brain")]
+            for s in self.sessions[:200]:
+                items.append(("   " + s["title"], f"{when(s['mtime'])} · {s['n']} msgs · {short(s['cwd'])}", s))
+            v = self.menu(items, self.preview_main, f"{len(self.sessions)} conversas salvas", sel)
+            sel = next((i for i, it in enumerate(items) if it[2] is v), 0)
+            if v in ("__quit__", "__back__"):
+                return None
+            if v == "new":
+                return ([], HOME)
+            if v == "brain":
+                subprocess.Popen([sys.executable, os.path.expanduser("~/.local/bin/claude-brain")],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                 start_new_session=True)
+                continue
+            if v == "dir":
+                d = self.browse(HOME)
+                if d:
+                    return ([], d)
+                continue
+            return (["--resume", v["id"]], v["cwd"])
+
+    def preview_dir(self, v):
+        O, G = self.O | curses.A_BOLD, self.G
+        if not isinstance(v, tuple):
+            return []
+        kind, path = v
+        if kind == "mk":
+            return [("Criar uma pasta nova aqui", O)]
+        out = [(short(path), O), ("", 0)]
+        if kind == "use":
+            out.append(("Enter = começar conversa nesta pasta", G))
+        n = vault_notes(L.project_name(path))
+        if n:
+            out += [("", 0), ("Notas do projeto", O)] + [("  " + l, G) for l in n if l.strip()][:6]
+        chats = [s for s in self.sessions if os.path.normpath(s["cwd"]) == os.path.normpath(path)]
+        if chats:
+            out += [("", 0), (f"{len(chats)} conversa(s) aqui", O)]
+            out += [("  " + c["title"], 0) for c in chats[:5]]
+        try:
+            ents = sorted(os.listdir(path), key=str.lower)
+        except OSError:
+            ents = []
+        ents = [e for e in ents if not e.startswith(".")]
+        out += [("", 0), ("Conteúdo", O)]
+        for e in ents[:25]:
+            full = os.path.join(path, e)
+            out.append(("  " + ("▸ " + e + "/" if os.path.isdir(full) else "  " + e), 0 if os.path.isdir(full) else G))
+        if not ents:
+            out.append(("  (vazia)", G))
+        return out
+
+    def browse(self, path):
+        while True:
+            try:
+                dirs = sorted([e for e in os.listdir(path)
+                               if os.path.isdir(os.path.join(path, e)) and not e.startswith(".")], key=str.lower)
+            except OSError:
+                dirs = []
+            items = [("✓  Usar esta pasta", short(path), ("use", path)),
+                     ("+  Criar pasta nova…", "", ("mk", path))]
+            if os.path.dirname(path) != path:
+                items.append(("..", "voltar uma pasta", ("up", os.path.dirname(path))))
+            items += [("▸  " + d, "", ("cd", os.path.join(path, d))) for d in dirs]
+            v = self.menu(items, self.preview_dir, "escolha a pasta do projeto")
+            if v == "__quit__":
+                return None
+            if v == "__back__":
+                if path == HOME or os.path.dirname(path) == path:
+                    return None
+                path = os.path.dirname(path)
+                continue
+            kind, p = v
+            if kind == "use":
+                return p
+            if kind == "mk":
+                name = self.ask("Nome da pasta: ")
+                if name and "/" not in name:
+                    np = os.path.join(p, name)
+                    os.makedirs(np, exist_ok=True)
+                    path = np
+                continue
+            path = p
+
+
+def main():
+    res = curses.wrapper(lambda scr: Hub(scr).main())
+    if not res:
+        return
+    args, cwd = res
+    exe = shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
+    try:
+        os.chdir(cwd)
+    except OSError:
+        os.chdir(HOME)
+    print(f"\033[38;5;209m✳ Abrindo Claude em {short(os.getcwd())}…\033[0m")
+    if os.name == "nt":                                   # no Windows o execv não troca de processo direito
+        sys.exit(subprocess.call([exe] + args))
+    os.execv(exe, [exe] + args)
+
+
+if __name__ == "__main__":
+    main()
