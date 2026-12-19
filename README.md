@@ -4,6 +4,24 @@ A memória do [Claude Code](https://claude.com/claude-code) no seu computador: u
 
 Funciona em **Linux** e **Windows** (e deve funcionar no macOS). Só precisa do Python 3: não instala nenhuma biblioteca, exceto `windows-curses` no Windows.
 
+![Tela inicial do Claude Brain](docs/inicio.png)
+
+## Instalar com um comando
+
+**Linux / macOS** (no terminal):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Felix404snow/claude-brain/main/get.sh | bash
+```
+
+**Windows** (no PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/Felix404snow/claude-brain/main/get.ps1 | iex
+```
+
+O instalador coloca os programas no lugar, cria os atalhos **Claude Brain** e **Claude Hub** no menu de aplicativos (Linux) ou no Menu Iniciar (Windows) e adiciona as regras do Brain ao seu `~/.claude/CLAUDE.md`, que é o arquivo de instruções que o Claude Code lê em toda conversa. O que você já tinha nesse arquivo continua lá, e uma cópia de segurança é feita antes.
+
 ## O que vem junto
 
 | Programa | O que faz |
@@ -14,7 +32,13 @@ Funciona em **Linux** e **Windows** (e deve funcionar no macOS). Só precisa do 
 
 Também instala as regras do Claude (`CLAUDE.md`) e quatro skills (`cerebro`, `segredos`, `squarecloud`, `cloudflare`) que ensinam o Claude a usar tudo isso sozinho.
 
-## Instalar
+## Telas
+
+| Projeto | Ideias e sugestões |
+|---|---|
+| ![Página de um projeto](docs/projeto.png) | ![Ideias e sugestões](docs/ideias.png) |
+
+## Instalar pelo código
 
 **Linux / macOS**
 

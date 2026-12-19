@@ -22,12 +22,8 @@ foreach ($nome in "claude-brain", "claude-hub", "segredo") {
 # O Claude Hub usa a biblioteca curses, que no Windows vem separada
 python -m pip install --quiet --user windows-curses
 
-# Regras do Claude: não apaga as suas se já existirem
-$regras = Join-Path $HOME ".claude\CLAUDE.md"
-if (Test-Path $regras) {
-  Copy-Item (Join-Path $aqui "regras\CLAUDE.md") (Join-Path $HOME ".claude\CLAUDE.brain.md") -Force
-  Write-Host "Voce ja tem um CLAUDE.md. As regras do Brain ficaram em .claude\CLAUDE.brain.md: copie o que quiser."
-} else { Copy-Item (Join-Path $aqui "regras\CLAUDE.md") $regras }
+# Regras do Claude (o que ele le em toda conversa): entram no seu CLAUDE.md sem apagar o que ja estava la
+python (Join-Path $aqui "regras-juntar.py") (Join-Path $aqui "regras\CLAUDE.md") (Join-Path $HOME ".claude\CLAUDE.md")
 
 # Coloca a pasta dos programas no PATH do usuario
 $caminho = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -37,5 +33,7 @@ if ($caminho -notlike "*$bin*") { [Environment]::SetEnvironmentVariable("Path", 
 $atalho = Join-Path ([Environment]::GetFolderPath("Programs")) "Claude Brain.lnk"
 $s = (New-Object -ComObject WScript.Shell).CreateShortcut($atalho)
 $s.TargetPath = (Join-Path $bin "claude-brain.cmd"); $s.WindowStyle = 7; $s.Save()
+$h = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Programs")) "Claude Hub.lnk"))
+$h.TargetPath = (Join-Path $bin "claude-hub.cmd"); $h.Save()
 
 Write-Host "Pronto. Abra com:  claude-brain   (app)   ou   claude-hub   (conversas no terminal)"

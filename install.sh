@@ -11,13 +11,9 @@ cp "$AQUI"/lib/* ~/.local/share/claude-hub/
 cp -r "$AQUI"/skills/* ~/.claude/skills/
 cp "$AQUI"/icones/*.svg ~/.local/share/icons/
 
-# Regras do Claude: não apaga as suas se já existirem
-if [ -e ~/.claude/CLAUDE.md ]; then
-  cp "$AQUI"/regras/CLAUDE.md ~/.claude/CLAUDE.brain.md
-  echo "Você já tem um ~/.claude/CLAUDE.md. As regras do Brain ficaram em ~/.claude/CLAUDE.brain.md: copie o que quiser."
-else
-  cp "$AQUI"/regras/CLAUDE.md ~/.claude/CLAUDE.md
-fi
+# Regras do Claude (o que ele lê em toda conversa): entram no seu CLAUDE.md sem apagar o que já estava lá
+python3 "$AQUI"/regras-juntar.py "$AQUI"/regras/CLAUDE.md ~/.claude/CLAUDE.md
+command -v update-desktop-database >/dev/null && update-desktop-database ~/.local/share/applications 2>/dev/null || true
 
 # Atalhos no menu (só Linux)
 if [ "$(uname)" = "Linux" ]; then
@@ -39,6 +35,7 @@ Comment=Conversas e pastas do Claude Code
 Exec=$HOME/.local/bin/claude-hub
 Icon=$HOME/.local/share/icons/claude-hub.svg
 Terminal=true
+StartupNotify=true
 Categories=Development;Utility;
 FIM
 fi
