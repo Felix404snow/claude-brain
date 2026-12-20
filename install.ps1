@@ -29,11 +29,16 @@ python (Join-Path $aqui "regras-juntar.py") (Join-Path $aqui "regras\CLAUDE.md")
 $caminho = [Environment]::GetEnvironmentVariable("Path", "User")
 if ($caminho -notlike "*$bin*") { [Environment]::SetEnvironmentVariable("Path", "$caminho;$bin", "User"); Write-Host "PATH atualizado: feche e abra o terminal." }
 
-# Atalho no Menu Iniciar
-$atalho = Join-Path ([Environment]::GetFolderPath("Programs")) "Claude Brain.lnk"
-$s = (New-Object -ComObject WScript.Shell).CreateShortcut($atalho)
-$s.TargetPath = (Join-Path $bin "claude-brain.cmd"); $s.WindowStyle = 7; $s.Save()
-$h = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath("Programs")) "Claude Hub.lnk"))
-$h.TargetPath = (Join-Path $bin "claude-hub.cmd"); $h.Save()
+# Atalhos com icone no Menu Iniciar e na Area de Trabalho
+Copy-Item (Join-Path $aqui "icones\*.ico") $lib -Force
+$shell = New-Object -ComObject WScript.Shell
+foreach ($pasta in [Environment]::GetFolderPath("Programs"), [Environment]::GetFolderPath("Desktop")) {
+  if (-not $pasta -or -not (Test-Path $pasta)) { continue }
+  $s = $shell.CreateShortcut((Join-Path $pasta "Claude Brain.lnk"))
+  $s.TargetPath = (Join-Path $bin "claude-brain.cmd"); $s.IconLocation = (Join-Path $lib "claude-brain.ico"); $s.WindowStyle = 7; $s.Save()
+  $h = $shell.CreateShortcut((Join-Path $pasta "Claude Hub.lnk"))
+  $h.TargetPath = (Join-Path $bin "claude-hub.cmd"); $h.IconLocation = (Join-Path $lib "claude-hub.ico"); $h.Save()
+}
+Write-Host "Icones criados no Menu Iniciar e na Area de Trabalho. Para fixar embaixo: botao direito no icone > Fixar na barra de tarefas."
 
 Write-Host "Pronto. Abra com:  claude-brain   (app)   ou   claude-hub   (conversas no terminal)"

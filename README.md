@@ -21,7 +21,9 @@ Precisa de: [Claude Code](https://claude.com/claude-code) instalado e **Python 3
 curl -fsSL https://raw.githubusercontent.com/Felix404snow/claude-brain/main/get.sh | bash
 ```
 
-3. Abra o **Claude Brain** pelo menu de aplicativos, ou digite `claude-brain` no terminal.
+3. Pronto: os ícones **Claude Brain** e **Claude Hub** aparecem na área de trabalho e no menu de aplicativos. Também dá para digitar `claude-brain` no terminal.
+
+Para deixar fixado no painel de baixo: abra o app, clique com o botão direito no ícone dele no painel e escolha **Fixar no painel** (o nome muda um pouco em cada sistema).
 
 Não pede senha e não instala nada no sistema: tudo fica na sua pasta de usuário. Se aparecer o aviso de que `~/.local/bin` não está no PATH, rode isto e abra o terminal de novo:
 
@@ -41,7 +43,9 @@ O mesmo comando serve para o macOS.
 irm https://raw.githubusercontent.com/Felix404snow/claude-brain/main/get.ps1 | iex
 ```
 
-4. Feche e abra o PowerShell. Abra o **Claude Brain** pelo Menu Iniciar, ou digite `claude-brain`.
+4. Pronto: os ícones **Claude Brain** e **Claude Hub** aparecem na Área de Trabalho e no Menu Iniciar. Para usar o comando `claude-brain`, feche e abra o PowerShell.
+
+Para deixar fixado embaixo: clique com o botão direito no ícone e escolha **Fixar na barra de tarefas**.
 
 > A versão para Windows foi adaptada do Linux e ainda não foi testada num Windows de verdade. Se algo falhar, abra uma [issue](https://github.com/Felix404snow/claude-brain/issues).
 
@@ -58,7 +62,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1    # Windows
 
 ### O que o instalador faz
 
-Coloca os três programas em `~/.local/bin`, cria os atalhos **Claude Brain** e **Claude Hub** no menu e adiciona as regras do Brain ao seu `~/.claude/CLAUDE.md`, que é o arquivo de instruções que o Claude Code lê em toda conversa. O que você já tinha nesse arquivo continua lá, e uma cópia de segurança é feita antes.
+Coloca os três programas em `~/.local/bin`, cria os ícones **Claude Brain** e **Claude Hub** no menu e na área de trabalho e adiciona as regras do Brain ao seu `~/.claude/CLAUDE.md`, que é o arquivo de instruções que o Claude Code lê em toda conversa. O que você já tinha nesse arquivo continua lá, e uma cópia de segurança é feita antes.
 
 ## O que vem junto
 

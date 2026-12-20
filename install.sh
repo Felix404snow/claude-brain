@@ -38,6 +38,16 @@ Terminal=true
 StartupNotify=true
 Categories=Development;Utility;
 FIM
+  # Ícones na área de trabalho (se a pasta existir)
+  AREA="$(command -v xdg-user-dir >/dev/null && xdg-user-dir DESKTOP || echo "$HOME/Desktop")"
+  if [ -d "$AREA" ] && [ "$AREA" != "$HOME" ]; then
+    for a in claude-brain claude-hub; do
+      cp ~/.local/share/applications/$a.desktop "$AREA/$a.desktop"
+      chmod +x "$AREA/$a.desktop"
+      command -v gio >/dev/null && gio set "$AREA/$a.desktop" metadata::trusted true 2>/dev/null || true
+    done
+    echo "Ícones criados na área de trabalho. Para fixar no painel: abra o app, clique com o botão direito no ícone dele e escolha Fixar."
+  fi
 fi
 
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "Atenção: coloque ~/.local/bin no PATH (adicione  export PATH=\"\$HOME/.local/bin:\$PATH\"  no seu ~/.bashrc).";; esac
