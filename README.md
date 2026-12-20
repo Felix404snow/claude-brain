@@ -1,3 +1,5 @@
+<p align="center"><b>🇧🇷 Português</b> &nbsp;|&nbsp; <a href="README.en.md">🇺🇸 English</a></p>
+
 ![Claude Brain](docs/capa.png)
 
 # Claude Brain
