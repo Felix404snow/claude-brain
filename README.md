@@ -125,3 +125,9 @@ segredo run openai -- python meu_script.py    # usa a chave sem mostrar
 ## Estado
 
 Feito e usado no Linux Mint. A versão para Windows foi adaptada mas ainda não foi testada num Windows de verdade: se algo falhar, abra uma issue.
+
+## Licença
+
+[MIT](LICENSE). Você pode usar, copiar, modificar e distribuir à vontade, **desde que mantenha os créditos**: o aviso de copyright e o arquivo `LICENSE` precisam continuar junto com qualquer cópia ou versão modificada.
+
+Se usar o Claude Brain no seu projeto, um link para [github.com/Felix404snow/claude-brain](https://github.com/Felix404snow/claude-brain) é bem-vindo.

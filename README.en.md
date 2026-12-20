@@ -127,3 +127,9 @@ segredo run openai -- python my_script.py     # use the key without showing it
 ## Status
 
 Built and used on Linux Mint. The Windows version was adapted but has not been tested on a real Windows machine yet: if something fails, open an issue.
+
+## License
+
+[MIT](LICENSE). You may use, copy, modify and distribute it freely, **as long as you keep the credits**: the copyright notice and the `LICENSE` file must stay with any copy or modified version.
+
+If you use Claude Brain in your project, a link to [github.com/Felix404snow/claude-brain](https://github.com/Felix404snow/claude-brain) is welcome.
