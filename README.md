@@ -8,21 +8,57 @@ Feito para **Linux** (criado e usado todo dia no Linux Mint). Só precisa do Pyt
 
 ![Tela inicial do Claude Brain](docs/inicio.png)
 
-## Instalar com um comando
+## Instalação
 
-**Linux / macOS** (no terminal):
+Precisa de: [Claude Code](https://claude.com/claude-code) instalado e **Python 3**.
+
+### 🐧 Linux
+
+1. Abra o terminal (`Ctrl+Alt+T`).
+2. Cole este comando e aperte Enter:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Felix404snow/claude-brain/main/get.sh | bash
 ```
 
-**Windows** (no PowerShell):
+3. Abra o **Claude Brain** pelo menu de aplicativos, ou digite `claude-brain` no terminal.
+
+Não pede senha e não instala nada no sistema: tudo fica na sua pasta de usuário. Se aparecer o aviso de que `~/.local/bin` não está no PATH, rode isto e abra o terminal de novo:
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+```
+
+O mesmo comando serve para o macOS.
+
+### 🪟 Windows
+
+1. Instale o [Python 3](https://www.python.org/downloads/) e marque **Add python.exe to PATH** no instalador.
+2. Abra o **PowerShell** (Menu Iniciar → digite `powershell`).
+3. Cole este comando e aperte Enter:
 
 ```powershell
 irm https://raw.githubusercontent.com/Felix404snow/claude-brain/main/get.ps1 | iex
 ```
 
-O instalador coloca os programas no lugar, cria os atalhos **Claude Brain** e **Claude Hub** no menu de aplicativos (Linux) ou no Menu Iniciar (Windows) e adiciona as regras do Brain ao seu `~/.claude/CLAUDE.md`, que é o arquivo de instruções que o Claude Code lê em toda conversa. O que você já tinha nesse arquivo continua lá, e uma cópia de segurança é feita antes.
+4. Feche e abra o PowerShell. Abra o **Claude Brain** pelo Menu Iniciar, ou digite `claude-brain`.
+
+> A versão para Windows foi adaptada do Linux e ainda não foi testada num Windows de verdade. Se algo falhar, abra uma [issue](https://github.com/Felix404snow/claude-brain/issues).
+
+### Instalar pelo código (opcional)
+
+Para quem prefere baixar o repositório antes:
+
+```bash
+git clone https://github.com/Felix404snow/claude-brain.git
+cd claude-brain
+./install.sh                                              # Linux e macOS
+powershell -ExecutionPolicy Bypass -File .\install.ps1    # Windows
+```
+
+### O que o instalador faz
+
+Coloca os três programas em `~/.local/bin`, cria os atalhos **Claude Brain** e **Claude Hub** no menu e adiciona as regras do Brain ao seu `~/.claude/CLAUDE.md`, que é o arquivo de instruções que o Claude Code lê em toda conversa. O que você já tinha nesse arquivo continua lá, e uma cópia de segurança é feita antes.
 
 ## O que vem junto
 
@@ -56,26 +92,6 @@ Todas as telas abaixo usam dados de exemplo.
 | Um card aberto |
 |---|
 | ![Card aberto](docs/card.png) |
-
-## Instalar pelo código
-
-**Linux / macOS**
-
-```bash
-git clone https://github.com/Felix404snow/claude-brain.git
-cd claude-brain
-./install.sh
-```
-
-**Windows** (PowerShell)
-
-```powershell
-git clone https://github.com/Felix404snow/claude-brain.git
-cd claude-brain
-powershell -ExecutionPolicy Bypass -File .\install.ps1
-```
-
-Depois abra com `claude-brain`.
 
 ## Onde ficam as coisas
 
