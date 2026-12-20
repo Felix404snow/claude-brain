@@ -74,7 +74,16 @@ Coloca os três programas em `~/.local/bin`, cria os ícones **Claude Brain** e 
 | `claude-hub` | Lista no terminal das suas conversas e pastas do Claude Code. Navegue com as setas e Enter. |
 | `segredo` | Cofre de chaves de API. O Claude usa as chaves com `segredo run <servico> -- <comando>` sem nunca ver o valor. |
 
-Também instala as regras do Claude (`CLAUDE.md`) e quatro skills (`cerebro`, `segredos`, `squarecloud`, `cloudflare`) que ensinam o Claude a usar tudo isso sozinho.
+Também instala as regras do Claude (`CLAUDE.md`) e seis skills, que são instruções que o Claude carrega só quando precisa:
+
+| Skill | Para quê |
+|---|---|
+| `cerebro` | Registrar o que fez, pensou e sugeriu no Brain. |
+| `economia` | Gastar menos tokens: ler só o trecho necessário, cortar saída de comandos, guardar o que aprendeu para não explorar de novo. |
+| `design` | Fazer sites e telas com aparência profissional e guardar cores e estilo como contexto do projeto. |
+| `segredos` | Usar chaves do cofre sem ver os valores. |
+| `squarecloud` | Deploy na Square Cloud. |
+| `cloudflare` | Domínios e DNS na Cloudflare. |
 
 ## Telas
 

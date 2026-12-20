@@ -4,6 +4,8 @@
 - Responda em português do Brasil, simples e direto. O usuário é iniciante em Linux: explique comandos em 1 linha.
 - Seja econômico: não repita o que já foi dito, não liste alternativas que não vai usar, não releia arquivos à toa.
 - Prefira ler só o trecho necessário de um arquivo (offset/limit, grep) a ler tudo.
+- Corte a saída dos comandos (`| tail -20`, `| grep`, `-q`) e junte comandos independentes numa chamada só.
+- Tarefa longa, projeto grande ou muito arquivo para ler: skill `economia`. Visual de site, página ou tela: skill `design`.
 
 ## Cérebro (~/Claude) — use SEMPRE
 - **Projeto = o ASSUNTO do trabalho, não a pasta.** Rode `claude-brain projetos` e escolha o que combina

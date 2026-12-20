@@ -76,7 +76,16 @@ It puts the three programs in `~/.local/bin`, creates the **Claude Brain** and *
 | `claude-hub` | A terminal list of your Claude Code conversations and folders. Navigate with the arrow keys and Enter. |
 | `segredo` | API key vault. Claude uses the keys with `segredo run <service> -- <command>` without ever seeing the value. |
 
-It also installs the rules for Claude (`CLAUDE.md`) and four skills (`cerebro`, `segredos`, `squarecloud`, `cloudflare`) that teach Claude to use all of this by itself.
+It also installs the rules for Claude (`CLAUDE.md`) and six skills, which are instructions Claude loads only when it needs them:
+
+| Skill | What for |
+|---|---|
+| `cerebro` | Recording what it did, thought and suggested in the Brain. |
+| `economia` | Spending fewer tokens: reading only the needed part, trimming command output, saving what it learned so it does not explore again. |
+| `design` | Building sites and screens that look professional, and saving colors and style as project context. |
+| `segredos` | Using keys from the vault without seeing the values. |
+| `squarecloud` | Deploying to Square Cloud. |
+| `cloudflare` | Domains and DNS on Cloudflare. |
 
 ## Screens
 
