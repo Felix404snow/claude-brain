@@ -1,8 +1,10 @@
+![Claude Brain](docs/capa.png)
+
 # Claude Brain
 
 A memória do [Claude Code](https://claude.com/claude-code) no seu computador: um app local onde ficam as notas, o diário e os cards de cada projeto, mais um cofre de chaves que nunca mostra os valores.
 
-Funciona em **Linux** e **Windows** (e deve funcionar no macOS). Só precisa do Python 3: não instala nenhuma biblioteca, exceto `windows-curses` no Windows.
+Feito para **Linux** (criado e usado todo dia no Linux Mint). Só precisa do Python 3, que já vem no sistema: não instala nenhuma biblioteca. Há também uma versão adaptada para Windows.
 
 ![Tela inicial do Claude Brain](docs/inicio.png)
 
@@ -34,9 +36,26 @@ Também instala as regras do Claude (`CLAUDE.md`) e quatro skills (`cerebro`, `s
 
 ## Telas
 
+Todas as telas abaixo usam dados de exemplo.
+
 | Projeto | Ideias e sugestões |
 |---|---|
 | ![Página de um projeto](docs/projeto.png) | ![Ideias e sugestões](docs/ideias.png) |
+| Cada projeto tem notas, diário e cards. | O Claude sugere, você aprova e ele faz. |
+
+| Chaves | Grafo |
+|---|---|
+| ![Cofre de chaves](docs/chaves.png) | ![Grafo de ligações](docs/grafo.png) |
+| Só nomes e status. O valor nunca aparece. | Como os cards se ligam entre si. |
+
+| Contextos | Mudanças |
+|---|---|
+| ![Contextos por tópico](docs/contextos.png) | ![Histórico de mudanças](docs/mudancas.png) |
+| O que já foi decidido, por tópico (cores viram paleta). | Cada versão salva, com título, para ver e restaurar. |
+
+| Um card aberto |
+|---|
+| ![Card aberto](docs/card.png) |
 
 ## Instalar pelo código
 
