@@ -10,6 +10,14 @@ Feito para **Linux** (criado e usado todo dia no Linux Mint). Só precisa do Pyt
 
 ![Tela inicial do Claude Brain](docs/inicio.png)
 
+## Recomendado: Claude Hub
+
+O [**Claude Hub**](https://github.com/Felix404snow/claude-hub) mostra todas as suas conversas do Claude Code numa lista: escolha com as setas e continue de onde parou, com as notas do Brain ao lado. **O instalador abaixo já baixa e instala os dois.**
+
+[![Claude Hub](https://raw.githubusercontent.com/Felix404snow/claude-hub/main/docs/inicio.pt.png)](https://github.com/Felix404snow/claude-hub)
+
+Só quer o Brain? No Linux, termine o comando com `| bash -s -- --sem-hub`.
+
 ## Instalação
 
 Precisa de: [Claude Code](https://claude.com/claude-code) instalado e **Python 3**.
@@ -23,9 +31,9 @@ Precisa de: [Claude Code](https://claude.com/claude-code) instalado e **Python 3
 curl -fsSL https://raw.githubusercontent.com/Felix404snow/claude-brain/main/get.sh | bash
 ```
 
-3. Pronto: os ícones **Claude Brain** e **Claude Hub** aparecem na área de trabalho e no menu de aplicativos. Também dá para digitar `claude-brain` no terminal.
+3. Pronto: os ícones **Claude Brain** e **Claude Hub** aparecem na área de trabalho, no menu de aplicativos e fixados na barra de tarefas. Também dá para digitar `claude-brain` no terminal.
 
-Para deixar fixado no painel de baixo: abra o app, clique com o botão direito no ícone dele no painel e escolha **Fixar no painel** (o nome muda um pouco em cada sistema).
+A fixação é automática no Cinnamon (Linux Mint), no GNOME (Ubuntu) e, na maioria dos casos, no KDE. Nos outros: abra o app, clique com o botão direito no ícone dele no painel e escolha **Fixar no painel** (o nome muda um pouco em cada sistema).
 
 Não pede senha e não instala nada no sistema: tudo fica na sua pasta de usuário. Se aparecer o aviso de que `~/.local/bin` não está no PATH, rode isto e abra o terminal de novo:
 
@@ -71,7 +79,7 @@ Coloca os três programas em `~/.local/bin`, cria os ícones **Claude Brain** e 
 | Programa | O que faz |
 |---|---|
 | `claude-brain` | App no navegador (em `127.0.0.1:8765`) com projetos, cards ligados entre si, ideias com status, histórico de versões e backups. Também é o comando que o Claude usa para registrar o que fez. |
-| `claude-hub` | Lista no terminal das suas conversas e pastas do Claude Code. Navegue com as setas e Enter. |
+| `claude-hub` | Lista no terminal das suas conversas e pastas do Claude Code. Baixado do [repositório próprio](https://github.com/Felix404snow/claude-hub). |
 | `segredo` | Cofre de chaves de API. O Claude usa as chaves com `segredo run <servico> -- <comando>` sem nunca ver o valor. |
 
 Também instala as regras do Claude (`CLAUDE.md`) e seis skills, que são instruções que o Claude carrega só quando precisa:

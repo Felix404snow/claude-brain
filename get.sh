@@ -7,4 +7,4 @@ command -v python3 >/dev/null || { echo "Falta o python3. Instale e rode de novo
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 echo "Baixando o Claude Brain..."
 curl -fsSL "https://github.com/$REPO/archive/refs/heads/main.tar.gz" | tar -xz -C "$TMP"
-bash "$TMP"/*/install.sh
+bash "$TMP"/*/install.sh "$@"

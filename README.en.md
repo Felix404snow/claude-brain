@@ -12,6 +12,14 @@ Made for **Linux** (built and used every day on Linux Mint). It only needs Pytho
 
 ![Claude Brain home screen](docs/inicio.png)
 
+## Recommended: Claude Hub
+
+[**Claude Hub**](https://github.com/Felix404snow/claude-hub) shows all your Claude Code conversations in a list: pick one with the arrow keys and continue where you stopped, with the Brain notes next to it. **The installer below already downloads and installs both.**
+
+[![Claude Hub](https://raw.githubusercontent.com/Felix404snow/claude-hub/main/docs/inicio.en.png)](https://github.com/Felix404snow/claude-hub)
+
+Only want the Brain? On Linux, end the command with `| bash -s -- --sem-hub`.
+
 ## Installation
 
 You need: [Claude Code](https://claude.com/claude-code) installed and **Python 3**.
@@ -25,9 +33,9 @@ You need: [Claude Code](https://claude.com/claude-code) installed and **Python 3
 curl -fsSL https://raw.githubusercontent.com/Felix404snow/claude-brain/main/get.sh | bash
 ```
 
-3. Done: the **Claude Brain** and **Claude Hub** icons appear on the desktop and in the applications menu. You can also type `claude-brain` in the terminal.
+3. Done: the **Claude Brain** and **Claude Hub** icons appear on the desktop, in the applications menu and pinned to the taskbar. You can also type `claude-brain` in the terminal.
 
-To keep it pinned on the bottom panel: open the app, right-click its icon on the panel and choose **Pin to panel** (the name changes a little on each system).
+Pinning is automatic on Cinnamon (Linux Mint), GNOME (Ubuntu) and, in most cases, KDE. On others: open the app, right-click its icon on the panel and choose **Pin to panel** (the name changes a little on each system).
 
 It asks for no password and installs nothing system-wide: everything stays in your user folder. If you see the warning that `~/.local/bin` is not in the PATH, run this and open the terminal again:
 
@@ -73,7 +81,7 @@ It puts the three programs in `~/.local/bin`, creates the **Claude Brain** and *
 | Program | What it does |
 |---|---|
 | `claude-brain` | App in the browser (at `127.0.0.1:8765`) with projects, cards linked to each other, ideas with status, version history and backups. It is also the command Claude uses to record what it did. |
-| `claude-hub` | A terminal list of your Claude Code conversations and folders. Navigate with the arrow keys and Enter. |
+| `claude-hub` | Terminal list of your Claude Code conversations and folders. Downloaded from [its own repository](https://github.com/Felix404snow/claude-hub). |
 | `segredo` | API key vault. Claude uses the keys with `segredo run <service> -- <command>` without ever seeing the value. |
 
 It also installs the rules for Claude (`CLAUDE.md`) and six skills, which are instructions Claude loads only when it needs them:
